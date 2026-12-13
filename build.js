@@ -156,7 +156,7 @@ function buildIcons(ext) {
   return `${Object.keys(icons.iconDefinitions).length} icons, ${badges} folder badges`;
 }
 
-const VERSION = '2.0.0', out = path.join(__dirname, 'dist'), ext = path.join(out, 'extension');
+const VERSION = '2.1.0', out = path.join(__dirname, 'dist'), ext = path.join(out, 'extension');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(ext, 'themes'), { recursive: true });
 const write = (dir, f, d) => fs.writeFileSync(path.join(dir, f), typeof d === 'string' ? d : JSON.stringify(d, null, 2));

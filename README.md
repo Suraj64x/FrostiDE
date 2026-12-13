@@ -1,8 +1,8 @@
-# ❄️ SMOKiE iDE
+# 🧊 SMOKiE iDE
 
-A dark, minimal look for **Antigravity IDE**: 10 flat Nightcoal themes, colored file and folder icons, a clean code font with fancy italics, soft blue frost, and a snowflake taskbar icon.
+A dark, minimal look for **Antigravity IDE**: 10 flat Nightcoal themes, colored file and folder icons, a clean code font with fancy italics, soft blue frost, and an ice cube taskbar icon.
 
-<img src="icon/smokie-ide.png" width="128" alt="Ice-blue snowflake on a black rounded square">
+<img src="icon/smokie-ide.png" width="128" alt="Blue ice cube with a code prompt on its sides">
 
 ## Install
 
@@ -18,7 +18,7 @@ Antigravity IDE on Windows only. It asks before it does anything, then:
 
 - sets the look settings in [`extension/look.json`](extension/look.json) (your old values are saved first)
 - installs the *Nightcoal Code* font for your Windows user
-- gives the IDE's shortcuts the snowflake icon (pin the IDE to the taskbar to see it there)
+- gives the IDE's shortcuts the ice cube icon (pin the IDE to the taskbar to see it there)
 - adds frost, logo and name by editing a style file and the logo **inside the IDE's install folder**
 - installs [Carbon product icons](https://open-vsx.org/extension/antfu/icons-carbon) for the sidebar
 

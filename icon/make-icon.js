@@ -1,13 +1,12 @@
-// Taskbar icon: ice-blue snowflake on black. node make-icon.js writes smokie-ide.ico/.svg/.png (needs Microsoft Edge to rasterise)
-const W = '#f6fffb', line = (d, w, c = W) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const bg = (a, b) => `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="r"><rect width="128" height="128" rx="30"/></clipPath></defs><rect width="128" height="128" rx="30" fill="url(#g)"/>`;
-const flake = (x, y, r, w, tips = true, c = W) => [0, 60, 120, 180, 240, 300].map(a => `<g transform="translate(${x} ${y}) rotate(${a})">${line(`M0 0V${-r}`, w, c)}${tips ? line(`M${-r * .3} ${-r * .92} 0 ${-r * .6} ${r * .3} ${-r * .92}`, w * .85, c) : ''}</g>`).join('');
-const ice = `<g clip-path="url(#r)"><path d="M0 0H128V20L118 38 108 22 97 46 86 24 75 34 64 18 52 40 41 22 30 32 20 16 9 28 0 18Z" fill="#fff" opacity=".2"/></g>`;
-const svg = b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">${b}</svg>`;
-const ICE = '#8fd0ff', base = bg('#15191e', '#050607') + '<rect x="1.5" y="1.5" width="125" height="125" rx="28.5" fill="none" stroke="#2f3942" stroke-width="3"/>';
+// Taskbar icon: an ice cube with a code prompt on it. node make-icon.js writes smokie-ide.ico/.svg/.png (needs Microsoft Edge to rasterise)
+const line = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const grad = (id, a, b, [x1, y1, x2, y2]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const face = (d, id) => `<path d="${d}" fill="url(#${id})" stroke="url(#${id})" stroke-width="8" stroke-linejoin="round"/>`;
+const cube = marks => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 120 120"><defs>${grad('top', '#e6fbff', '#9fe0ff', [30, 12, 98, 60])}${grad('left', '#59b6ff', '#2b7cf0', [16, 38, 64, 116])}${grad('right', '#2a62dc', '#1a3fae', [64, 64, 112, 100])}</defs>`
+  + face('M64 14 108 38 64 62 20 38Z', 'top') + face('M18 46 60 69V115L18 91Z', 'left') + face('M110 46 68 69V115L110 91Z', 'right') + marks + '</svg>';
 const V = {
-  big: svg(base + flake(64, 64, 47, 7.5, true, ICE)),
-  small: svg(base + [0, 60, 120, 180, 240, 300].map(a => `<g transform="translate(64 64) rotate(${a})">${line('M0 0V-48', 11, ICE)}${line('M-15 -43 0 -28 15 -43', 9, ICE)}</g>`).join('')),   // 32px and under: thicker arms
+  big: cube(line('M29 65 45 86 29 92', 8, '#fff') + line('M82 95 98 86.5', 8, '#bfe6ff')),
+  small: cube(line('M28 63 47 86 28 93', 11, '#fff') + line('M82 94 98 85', 11, '#d6f0ff')),   // 32px and under: bolder marks
 };
 module.exports = V;
 if (require.main === module) {
@@ -17,9 +16,13 @@ if (require.main === module) {
   let x = 0; const spots = sizes.map(z => { const at = x; x += z + 8; return at; });
   fs.writeFileSync(path.join(tmp, 'sheet.html'), '<!doctype html><body style="margin:0">' + sizes.map((z, k) => `<img style="position:absolute;top:0;left:${spots[k]}px" width="${z}" height="${z}" src="data:image/svg+xml;base64,${Buffer.from(z <= 32 ? V.small : V.big).toString('base64')}">`).join(''));
   execFileSync(edge, ['--headless', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', '--user-data-dir=' + path.join(tmp, 'p'), `--window-size=${x},256`, '--screenshot=' + path.join(tmp, 'sheet.png'), 'file:///' + path.join(tmp, 'sheet.html').replace(/\\/g, '/')], { stdio: 'ignore' });
-  const ps = 'Add-Type -AssemblyName System.Drawing;$b=New-Object Drawing.Bitmap "' + path.join(tmp, 'sheet.png') + '";' + sizes.map((z, k) => `$c=$b.Clone((New-Object Drawing.Rectangle ${spots[k]},0,${z},${z}),$b.PixelFormat);$c.Save("${pngs[k]}");$c.Dispose();`).join('') + '$b.Dispose()';
+  const ps = 'Add-Type -AssemblyName System.Drawing;$b=New-Object Drawing.Bitmap "' + path.join(tmp, 'sheet.png') + '";' + sizes.map((z, k) => `$c=$b.Clone((New-Object Drawing.Rectangle ${spots[k]},0,${z},${z}),$b.PixelFormat);$c.Save("${pngs[k]}");$l=$c.LockBits((New-Object Drawing.Rectangle 0,0,${z},${z}),'ReadOnly','Format32bppArgb');$a=New-Object byte[] ${z * z * 4};[Runtime.InteropServices.Marshal]::Copy($l.Scan0,$a,0,$a.Length);[IO.File]::WriteAllBytes("${pngs[k]}.raw",$a);$c.UnlockBits($l);$c.Dispose();`).join('') + '$b.Dispose()';
   execFileSync('powershell', ['-NoProfile', '-Command', ps]);
-  const data = pngs.map(f => fs.readFileSync(f)), head = Buffer.alloc(6 + 16 * sizes.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
+  const bmp = (raw, z) => {   // classic icon frame: header, pixels bottom-up, empty mask. Parts of Windows can't read small PNG frames
+    const h = Buffer.alloc(40), mask = Buffer.alloc(Math.ceil(z / 32) * 4 * z); h.writeUInt32LE(40, 0); h.writeInt32LE(z, 4); h.writeInt32LE(z * 2, 8); h.writeUInt16LE(1, 12); h.writeUInt16LE(32, 14);
+    return Buffer.concat([h, ...Array.from({ length: z }, (_, y) => raw.subarray((z - 1 - y) * z * 4, (z - y) * z * 4)), mask]);
+  };
+  const data = pngs.map((f, k) => sizes[k] === 256 ? fs.readFileSync(f) : bmp(fs.readFileSync(f + '.raw'), sizes[k])), head = Buffer.alloc(6 + 16 * sizes.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
   let off = head.length; sizes.forEach((z, k) => { const r = 6 + k * 16; head[r] = head[r + 1] = z & 255; head.writeUInt16LE(1, r + 4); head.writeUInt16LE(32, r + 6); head.writeUInt32LE(data[k].length, r + 8); head.writeUInt32LE(off, r + 12); off += data[k].length; });
   fs.writeFileSync(path.join(__dirname, 'smokie-ide.ico'), Buffer.concat([head, ...data])); fs.writeFileSync(path.join(__dirname, 'smokie-ide.svg'), V.big); fs.copyFileSync(pngs.at(-1), path.join(__dirname, 'smokie-ide.png'));
   fs.rmSync(tmp, { recursive: true, force: true }); console.log('ico', off, 'bytes,', sizes.length, 'sizes');
