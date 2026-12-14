@@ -164,7 +164,8 @@ for (const [n, p] of Object.entries(THEMES)) write(ext, `themes/${n}.json`, them
 const iconInfo = buildIcons(ext);
 for (const d of ['extension', 'fonts', 'licenses']) fs.cpSync(path.join(__dirname, d), path.join(ext, d === 'extension' ? '.' : d), { recursive: true });
 for (const f of ['smokie-ide.ico', 'smokie-ide.svg', 'smokie-ide.png']) fs.copyFileSync(path.join(__dirname, 'icon', f), path.join(ext, f));
-for (const f of ['LICENSE', 'README.md']) fs.copyFileSync(path.join(__dirname, f), path.join(ext, f));
+fs.copyFileSync(path.join(__dirname, 'LICENSE'), path.join(ext, 'LICENSE'));
+write(ext, 'README.md', fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8').replace(/(src="|href="|\]\()(?=images\/|extension\/|licenses\/|LICENSE)/g, '$1https://github.com/Suraj64x/smokie-ide/raw/main/'));   // the IDE shows it too, where relative links lead nowhere
 // Visual Studio .sln files have no language in the IDE, so no theme could color them.
 const GUID = '\\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\\}', sln = (match, ...names) => names.length === 1 ? { match, name: names[0] } : { match, captures: Object.fromEntries(names.map((name, i) => [i + 1, { name }])) };
 write(ext, 'sln.tmLanguage.json', { scopeName: 'source.sln', patterns: [

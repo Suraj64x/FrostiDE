@@ -1,48 +1,85 @@
-# 🧊 SMOKiE iDE
+<p align="center">
+  <a href="https://github.com/Suraj64x/smokie-ide/releases/latest"><img src="images/hero.webp" width="100%" alt="SMOKiE iDE: a quiet, frosty look for Antigravity IDE. Snow falls behind a dark code editor."></a>
+</p>
 
-A dark, minimal look for **Antigravity IDE**: 10 flat Nightcoal themes, colored file and folder icons, a clean code font with fancy italics, soft blue frost, and an ice cube taskbar icon.
+<p align="center">
+  <a href="https://github.com/Suraj64x/smokie-ide/releases/latest"><img src="https://img.shields.io/github/v/release/Suraj64x/smokie-ide?style=for-the-badge&label=Download&color=2b7cf0&labelColor=0f1a30" alt="Download the latest release"></a>
+  <img src="https://img.shields.io/badge/Themes-10-59b6ff?style=for-the-badge&labelColor=0f1a30" alt="10 themes">
+  <img src="https://img.shields.io/badge/Icons-1200+-9fe0ff?style=for-the-badge&labelColor=0f1a30" alt="More than 1200 icons">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f2b05e?style=for-the-badge&labelColor=0f1a30" alt="MIT license"></a>
+</p>
 
-<img src="icon/smokie-ide.png" width="128" alt="Blue ice cube with a code prompt on its sides">
+<p align="center"><b>Less interface, more code.</b><br>Flat dark themes, colorful icons, a code font with fancy italics and a little blue frost at the bottom of the window.</p>
 
-## Install
+<img src="images/editor.png" width="100%" alt="The editor in Nightcoal Coal with a TypeScript and a Python file side by side">
 
-1. Download `nightcoal-themes.vsix` from [Releases](https://github.com/Suraj64x/smokie-ide/releases/latest).
-2. In the IDE: Extensions → `…` → **Install from VSIX…**
-3. Press `Ctrl+Shift+P` and run **SMOKiE iDE: Apply full look**, then close and reopen the IDE.
+## 🚀 Install
 
-Only want the colors? Skip step 3 and pick a *Nightcoal* color theme and *Nightcoal Icons*. That part also works in VS Code and its other forks.
+1. Download `nightcoal-themes.vsix` from the [latest release](https://github.com/Suraj64x/smokie-ide/releases/latest).
+2. In the IDE, open Extensions → `…` → **Install from VSIX…**
+3. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run **SMOKiE iDE: Apply full look**, then close and reopen the IDE.
 
-## What "Apply full look" does
+> [!TIP]
+> Only want the colors? Skip step 3 and pick a *Nightcoal* color theme and *Nightcoal Icons*. Those also work in VS Code and its other forks.
 
-Antigravity IDE on Windows only. It asks before it does anything, then:
+## 🎨 Ten themes
 
-- sets the look settings in [`extension/look.json`](extension/look.json) (your old values are saved first)
-- installs the *Nightcoal Code* font for your Windows user
-- gives the IDE's shortcuts the ice cube icon (pin the IDE to the taskbar to see it there)
-- adds frost, logo and name by editing a style file and the logo **inside the IDE's install folder**
-- installs [Carbon product icons](https://open-vsx.org/extension/antfu/icons-carbon) for the sidebar
+One calm set of code colors on ten backgrounds. Text contrast is checked on every build.
 
-⚠️ Because of that edit, the IDE may say *"Your installation appears to be corrupt"*. That check compares the IDE's files with the originals, so it also can't warn you about other changes while the look is on.
+<img src="images/themes.png" width="100%" alt="The same code in Coal, Abyss, Alpine, Dune, Dusk, Graphite, Gunmetal, Lagoon, Pine and Terracotta">
 
-After an IDE update the look is put back on the next start. Close and reopen once more to see it.
+## 🗂️ Icons you can read at a glance
 
-**Undo:** run **SMOKiE iDE: Undo full look**. The font stays installed.
+Color goes to the badge and the folder stays gray, so you find files by what they are.
 
-**Your own logo:** save an SVG as `%USERPROFILE%\.antigravity-ide\smokie\logo.svg` before you apply.
+<img src="images/icons.png" width="100%" alt="A wall of colorful file and folder icons">
 
-The terminal font is [JetBrains Mono](https://www.jetbrains.com/lp/mono/) if you have it, otherwise Cascadia Mono.
+## ✍️ Nightcoal Code
 
-## Build
+Inter for the code, Fantasque Sans Mono for the italics, in one font. Keywords, comments and parameters get the fancy part.
+
+<img src="images/font.png" width="100%" alt="Clean upright letters next to fancy italics">
+
+## ❄️ What the full look changes
+
+It works in Antigravity IDE on Windows, and it asks before it does anything.
+
+| | |
+|---|---|
+| ⚙️ **Settings** | Applies [`look.json`](extension/look.json). Your old values are saved first. |
+| 🔤 **Font** | Installs *Nightcoal Code* for your Windows user. |
+| 🧊 **Icon** | Gives the IDE's shortcuts the ice cube. Pin the IDE to the taskbar to see it there. |
+| 🌨️ **Frost and name** | Edits one style file and the logo inside the IDE's install folder. |
+| 🧭 **Sidebar icons** | Installs [Carbon product icons](https://open-vsx.org/extension/antfu/icons-carbon). |
+
+**IDE updated?** The look is put back on the next start. Close and reopen once more to see it.
+
+**Changed your mind?** Run **SMOKiE iDE: Undo full look**. Only the font stays installed.
+
+**Your own logo?** Save an SVG as `%USERPROFILE%\.antigravity-ide\smokie\logo.svg` before you apply.
+
+> [!WARNING]
+> Because of the style file edit, the IDE may say *"Your installation appears to be corrupt"*. That check compares the IDE's files with the originals, so while the look is on it can't warn you about other changes either.
+
+<details>
+<summary><b>🛠️ Build it yourself</b></summary>
+
+<br>
 
 Needs Windows, Node 22 and the Material Icon Theme extension installed in Antigravity IDE.
 
 ```
-node build.js   # writes nightcoal-themes.vsix
-node test.js    # simulates an IDE update on a fake install
+node build.js                # writes nightcoal-themes.vsix
+node test.js                 # simulates an IDE update on a fake install
+node images/make-images.js   # redraws the images on this page (also needs Edge, ffmpeg and the Carbon icons)
 ```
 
-## Licenses
+The images here are drawn from the real theme, font and icon files, and the code in them is colored by the IDE's own syntax engine.
 
-Code and themes: [MIT](LICENSE). File icons: adapted from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT, license included in the VSIX). *Nightcoal Code* font: [SIL OFL 1.1](licenses/NightcoalCode-OFL.txt), made from Inter and Fantasque Sans Mono.
+</details>
 
-Not affiliated with Google or Antigravity.
+## 📄 Licenses
+
+Code and themes: [MIT](LICENSE). File icons: adapted from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT, license included in the VSIX). *Nightcoal Code* font: [SIL OFL 1.1](licenses/NightcoalCode-OFL.txt), made from Inter and Fantasque Sans Mono. The terminal uses [JetBrains Mono](https://www.jetbrains.com/lp/mono/) if you have it, otherwise Cascadia Mono.
+
+<sub>Not affiliated with Google or Antigravity.</sub>
