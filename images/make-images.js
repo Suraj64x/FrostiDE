@@ -11,7 +11,7 @@ const theme = n => json(path.join(EXT, 'themes', n + '.json')), esc = s => s.rep
 
 // ---- real syntax colors
 const tm = require(APP + '/node_modules/vscode-textmate'), onig = require(APP + '/node_modules/vscode-oniguruma');
-const GRAMMAR = { 'source.ts': 'typescript-basics/syntaxes/TypeScript.tmLanguage.json', 'source.python': 'python/syntaxes/MagicPython.tmLanguage.json', 'source.rust': 'rust/syntaxes/rust.tmLanguage.json', 'source.css': 'css/syntaxes/css.tmLanguage.json' };
+const GRAMMAR = { 'source.ts': 'typescript-basics/syntaxes/TypeScript.tmLanguage.json', 'source.python': 'python/syntaxes/MagicPython.tmLanguage.json', 'source.rust': 'rust/syntaxes/rust.tmLanguage.json', ...Object.fromEntries(['go', 'java', 'swift', 'sql', 'lua', 'php', 'ruby', 'dart'].map(l => ['source.' + l, `${l}/syntaxes/${l}.tmLanguage.json`])) };
 let registry;
 async function paint(code, name, scope = 'source.ts') {
   const t = theme(name); registry ??= (await onig.loadWASM(fs.readFileSync(APP + '/node_modules/vscode-oniguruma/release/onig.wasm').buffer), new tm.Registry({
@@ -31,7 +31,7 @@ async function paint(code, name, scope = 'source.ts') {
 
 // ---- parts
 const svgIcon = id => `<img src="${url(path.join(EXT, icons.iconDefinitions[id].iconPath))}">`;
-const fileIcon = n => { const p = n.toLowerCase().split('.'); let id = icons.fileNames[n.toLowerCase()]; for (let i = 1; !id && i < p.length; i++) id = icons.fileExtensions[p.slice(i).join('.')] || icons.languageIds[{ ts: 'typescript', py: 'python', rs: 'rust', css: 'css', html: 'html', js: 'javascript', md: 'markdown', yml: 'yaml', json: 'json' }[p.slice(i).join('.')]]; return svgIcon(id || icons.file); };
+const fileIcon = n => { const p = n.toLowerCase().split('.'); let id = icons.fileNames[n.toLowerCase()]; for (let i = 1; !id && i < p.length; i++) id = icons.fileExtensions[p.slice(i).join('.')] || icons.languageIds[{ ts: 'typescript', py: 'python', rs: 'rust', go: 'go', java: 'java', swift: 'swift', sql: 'sql', lua: 'lua', php: 'php', rb: 'ruby', dart: 'dart', css: 'css', html: 'html', js: 'javascript', md: 'markdown', yml: 'yaml', json: 'json' }[p.slice(i).join('.')]]; return svgIcon(id || icons.file); };
 const folderIcon = (n, open) => svgIcon((open ? icons.folderNamesExpanded : icons.folderNames)[n.toLowerCase()] || (open ? icons.folderExpanded : icons.folder));
 const ui = k => `<i class="ui">${String.fromCodePoint(parseInt(carbon.iconDefinitions[k].fontCharacter.replace(/\\/g, ''), 16))}</i>`;
 const ctl = d => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="${d}"/></svg>`, X = ctl('M2 2 10 10M10 2 2 10');   // window controls
@@ -102,32 +102,11 @@ impl Storm<'_> {
         Ok(self.flakes.len())
     }
 }`;
-const STYLE = `:root {
-  --ice: #9fe0ff;
-  --depth: 4.2rem;
-}
-
-.storm > .flake {
-  color: var(--ice);
-  opacity: 0.85;
-  animation: fall 9s linear;
-}
-
-.flake:nth-child(3n) {
-  scale: 1.4;
-  filter: blur(2px);
-}
-
-@keyframes fall {
-  to {
-    translate: 0 100vh;
-  }
-}`;
 const FROSTBITE = { title: 'frostbite', tree: TREE, files: ['freeze.ts', 'crystal.ts', 'sky.py'], code: [CODE, 'source.ts'], side: [PY, 'source.python'], cursor: 4 };
-const STORM = { title: 'storm', files: ['storm.rs', 'main.rs', 'storm.css'], code: [RUST, 'source.rust'], side: [STYLE, 'source.css'], cursor: 11,
+const STORM = { title: 'storm', files: ['storm.rs', 'main.rs'], code: [RUST, 'source.rust'], cursor: 11,
   tree: [[0, '.github', 0], [0, 'src', 1], [1, 'api', 0], [1, 'database', 0], [1, 'main.rs'], [1, 'storm.rs', 'on'], [0, 'styles', 1], [1, 'storm.css'], [0, 'tests', 0], [0, 'docker', 0], [0, '.gitignore'], [0, 'Cargo.toml'], [0, 'LICENSE'], [0, 'README.md']] };
 async function ide({ name = 'Coal', w, h, frost = '', split = 0, project: p = FROSTBITE }) {
-  const t = theme(name), c = t.colors, lines = await paint(p.code[0], name, p.code[1]), side = await paint(p.side[0], name, p.side[1]);
+  const t = theme(name), c = t.colors, lines = await paint(p.code[0], name, p.code[1]), side = split ? await paint(p.side[0], name, p.side[1]) : [];
   const pre = (ls, cur) => `<pre>${ls.map((l, i) => `<div><u style="color:${i === cur ? c['editorLineNumber.activeForeground'] : c['editorLineNumber.foreground']}">${i + 1}</u>${l || ' '}</div>`).join('')}</pre>`;
   return `<div class="win" style="width:${w}px;height:${h}px;background:${c['editor.background']};color:${c['sideBar.foreground']}">
   <div class="bar"><img src="${LOGO}"><b style="color:${c['editor.foreground']}">FrostiDE</b><span>${p.title}</span><em>${ctl('M1 6H11')}${ctl('M1.5 1.5H10.5V10.5H1.5Z')}${X}</em></div>
@@ -164,15 +143,26 @@ const IMAGES = {
     const win = await ide({ w: 1184, h: 690, split: 384, frost: flakes(22, 1184, 690, 90210, [1.4, 2.7], .3, '-webkit-mask:linear-gradient(transparent 78%,#000 97%);opacity:.9') });
     return [1280, 720, () => `${sky('50% 0%')}<div style="position:absolute;left:48px;top:56px">${win}</div>`];
   },
-  async themes() {   // one editor, cut into a slanted slice per theme
-    const W = 1280, H = 660, order = ['Coal', 'Graphite', 'Gunmetal', 'Abyss', 'Dusk', 'Alpine', 'Lagoon', 'Pine', 'Dune', 'Terracotta'], band = W / order.length, lean = 96;
-    if (order.length !== NAMES.length || order.some(n => !NAMES.includes(n))) throw Error('themes changed: ' + NAMES);
-    const edge = (i, y) => i <= 0 ? 0 : i >= order.length ? W : i * band + lean * (.5 - y / H);
-    const slices = await Promise.all(order.map(async (name, i) => { const c = theme(name).colors, mid = (edge(i, H - 30) + edge(i + 1, H - 30)) / 2;
-      return `<div style="position:absolute;inset:0;clip-path:polygon(${edge(i, 0)}px 0,${edge(i + 1, 0) + 1}px 0,${edge(i + 1, H) + 1}px 100%,${edge(i, H)}px 100%)">${(await ide({ name, w: W, h: H, split: 372, project: STORM })).replace('class="win" style="', 'class="win" style="border-radius:0;box-shadow:none;')}
-      <div style="position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,${c['editor.background']} 55%)"></div><div style="position:absolute;bottom:24px;left:${mid}px;transform:translateX(-50%);font-size:18px;font-weight:600;color:${c['tab.activeForeground']}">${name}</div><div style="position:absolute;inset:auto 0 0;height:5px;background:${c['tab.activeBorderTop']}"></div></div>`; }));
-    const cuts = order.slice(1).map((_, i) => `<path d="M${edge(i + 1, 0)} 0L${edge(i + 1, H)} ${H}"/>`).join('');
-    return [W, H, () => `${slices.join('')}<svg style="position:absolute;inset:0" width="${W}" height="${H}" stroke="#fff" stroke-opacity=".16">${cuts}</svg>`];
+  async themes() {   // the default theme in a big window, the others as tiles, each with its own language
+    const TILES = {   // at most 6 lines of about 27 characters fit
+      Dusk: ['Lantern.swift', 'source.swift', 'struct Lantern: View {\n  @State var lit = false\n  var body: some View {\n    Glow(radius: 24)\n  }\n}'],
+      Abyss: ['sonar.go', 'source.go', 'func Ping(m int) error {\n  if m > 900 {\n    return ErrTooDeep\n  }\n  return listen(m)\n}'],
+      Terracotta: ['kiln.rb', 'source.ruby', 'class Kiln\n  MAX = 1_240\n  def fire(pot)\n    pot.glaze(:amber)\n  end\nend'],
+      Lagoon: ['tides.sql', 'source.sql', "SELECT name, height\nFROM tides\nWHERE height > 2.4\n  AND moon = 'full'\nORDER BY height DESC\nLIMIT 10;"],
+      Alpine: ['Summit.java', 'source.java', '@Override\npublic Flag plant(int m) {\n  var flag = new Flag("N");\n  return flag.at(m, 8848);\n}'],
+      Graphite: ['pencil.dart', 'source.dart', 'class Pencil extends Tool {\n  final double lead = 0.5;\n  @override\n  bool get sharp => true;\n}'],
+      Gunmetal: ['gauge.ts', 'source.ts', "type Dial = { max: number }\nconst read = async () => {\n  await settle(250)\n  return 'steady'\n}"],
+      Pine: ['forest.lua', 'source.lua', '-- count the rings\nlocal function age(tree)\n  local rings = #tree\n  return rings + 1\nend'],
+      Dune: ['caravan.py', 'source.python', 'async def cross(camels):\n    while water > 0.2:\n        await march(4)\n    return camels'],
+    };
+    const names = Object.keys(TILES); if (NAMES.length !== names.length + 1 || names.some(n => !NAMES.includes(n))) throw Error('themes changed: ' + NAMES);
+    const tile = (name, css, inner, glow = '120% 95%') => { const a = theme(name).colors['tab.activeBorderTop'], m = (p, o = '#05070b') => `color-mix(in oklab,${a} ${p}%,${o})`;
+      return `<div style="position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(${glow} at 88% 0%,${m(92)},${m(58)} 34%,${m(30)} 70%,${m(20)});box-shadow:inset 0 0 0 1px #ffffff1f;${css}">${inner}</div>`; };
+    const small = await Promise.all(names.map(async name => { const [file, scope, code] = TILES[name], c = theme(name).colors, lines = await paint(code, name, scope);
+      return tile(name, '', `<div style="position:absolute;left:20px;top:17px;font-size:20px;font-weight:600;letter-spacing:-.3px">${name}</div>
+        <div style="position:absolute;left:20px;top:58px;width:300px;height:240px;border-radius:10px 0 0;background:${c['editor.background']};box-shadow:0 0 0 1px #ffffff1a,0 14px 40px #0009"><div style="display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 12px;font-size:12.5px;color:${c['tab.activeForeground']};box-shadow:inset 0 2px ${c['tab.activeBorderTop']};border-radius:10px 0 0"><span style="display:contents">${fileIcon(file).replace('<img', '<img style="width:15px"')}</span>${file}</div><pre style="font-size:13px;line-height:1.58;padding:5px 0 0 14px;letter-spacing:0">${lines.map(l => `<div>${l || ' '}</div>`).join('')}</pre></div>`); }));
+    const hero = tile('Coal', 'grid-area:1/1/3/4', `<div style="position:absolute;left:28px;top:26px;font-size:30px;font-weight:650;letter-spacing:-.8px">Coal</div><div style="position:absolute;left:28px;top:91px;zoom:.9">${await ide({ w: 1000, h: 560, project: STORM })}</div>`, '75% 70%');
+    return [1280, 800, () => `<div style="position:absolute;inset:28px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:16px">${hero}${small.join('')}</div>`];
   },
   async icons() {
     const GROUPS = [

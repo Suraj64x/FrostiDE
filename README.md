@@ -26,7 +26,7 @@
 
 One calm set of code colors on ten backgrounds. Text contrast is checked on every build.
 
-<img src="images/themes.png" width="100%" alt="One editor window cut into ten slices: Coal, Graphite, Gunmetal, Abyss, Dusk, Alpine, Lagoon, Pine, Dune and Terracotta">
+<img src="images/themes.png" width="100%" alt="A large Coal window and a tile each for Dusk, Abyss, Terracotta, Lagoon, Alpine, Graphite, Gunmetal, Pine and Dune, every one with code in a different language">
 
 ## 🗂️ Icons you can read at a glance
 
