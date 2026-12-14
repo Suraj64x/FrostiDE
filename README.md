@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f2b05e?style=for-the-badge&labelColor=0f1a30" alt="MIT license"></a>
 </p>
 
-<p align="center"><b>Less interface, more code.</b><br>Flat dark themes, colorful icons, a code font with fancy italics and a little blue frost at the bottom of the window.</p>
+<p align="center"><b>Less interface, more code.</b><br>Dark themes for Antigravity IDE and VS Code, colorful file icons, a coding font with fancy italics and, in Antigravity, a little blue frost at the bottom of the window.</p>
 
 <img src="images/editor.png" width="100%" alt="The editor in Nightcoal Coal with a TypeScript and a Python file side by side">
 
