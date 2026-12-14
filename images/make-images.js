@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync, spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..'), APP = path.join(process.env.LOCALAPPDATA, 'Programs/Antigravity IDE/resources/app'), EXTS = path.join(os.homedir(), '.antigravity-ide/extensions');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'img-')), url = f => require('url').pathToFileURL(f).href;
-execFileSync('C:/Windows/System32/tar.exe', ['-xf', path.join(ROOT, 'nightcoal-themes.vsix'), '-C', tmp]);
+execFileSync('C:/Windows/System32/tar.exe', ['-xf', path.join(ROOT, 'frostide.vsix'), '-C', tmp]);
 const EXT = path.join(tmp, 'extension'), json = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const carbonDir = path.join(EXTS, fs.readdirSync(EXTS).filter(d => d.startsWith('antfu.icons-carbon-')).pop()), carbon = json(path.join(carbonDir, 'icons-carbon.json'));
 const icons = json(path.join(EXT, 'nightcoal-icons.json')), NAMES = fs.readdirSync(path.join(EXT, 'themes')).map(f => f.replace('.json', '')).sort((a, b) => (b === 'Coal') - (a === 'Coal'));
@@ -11,7 +11,7 @@ const theme = n => json(path.join(EXT, 'themes', n + '.json')), esc = s => s.rep
 
 // ---- real syntax colors
 const tm = require(APP + '/node_modules/vscode-textmate'), onig = require(APP + '/node_modules/vscode-oniguruma');
-const GRAMMAR = { 'source.ts': 'typescript-basics/syntaxes/TypeScript.tmLanguage.json', 'source.python': 'python/syntaxes/MagicPython.tmLanguage.json' };
+const GRAMMAR = { 'source.ts': 'typescript-basics/syntaxes/TypeScript.tmLanguage.json', 'source.python': 'python/syntaxes/MagicPython.tmLanguage.json', 'source.rust': 'rust/syntaxes/rust.tmLanguage.json', 'source.css': 'css/syntaxes/css.tmLanguage.json' };
 let registry;
 async function paint(code, name, scope = 'source.ts') {
   const t = theme(name); registry ??= (await onig.loadWASM(fs.readFileSync(APP + '/node_modules/vscode-oniguruma/release/onig.wasm').buffer), new tm.Registry({
@@ -31,11 +31,11 @@ async function paint(code, name, scope = 'source.ts') {
 
 // ---- parts
 const svgIcon = id => `<img src="${url(path.join(EXT, icons.iconDefinitions[id].iconPath))}">`;
-const fileIcon = n => { const p = n.toLowerCase().split('.'); let id = icons.fileNames[n.toLowerCase()]; for (let i = 1; !id && i < p.length; i++) id = icons.fileExtensions[p.slice(i).join('.')] || icons.languageIds[{ ts: 'typescript', py: 'python', css: 'css', html: 'html', js: 'javascript', md: 'markdown', yml: 'yaml', json: 'json' }[p.slice(i).join('.')]]; return svgIcon(id || icons.file); };
+const fileIcon = n => { const p = n.toLowerCase().split('.'); let id = icons.fileNames[n.toLowerCase()]; for (let i = 1; !id && i < p.length; i++) id = icons.fileExtensions[p.slice(i).join('.')] || icons.languageIds[{ ts: 'typescript', py: 'python', rs: 'rust', css: 'css', html: 'html', js: 'javascript', md: 'markdown', yml: 'yaml', json: 'json' }[p.slice(i).join('.')]]; return svgIcon(id || icons.file); };
 const folderIcon = (n, open) => svgIcon((open ? icons.folderNamesExpanded : icons.folderNames)[n.toLowerCase()] || (open ? icons.folderExpanded : icons.folder));
 const ui = k => `<i class="ui">${String.fromCodePoint(parseInt(carbon.iconDefinitions[k].fontCharacter.replace(/\\/g, ''), 16))}</i>`;
 const ctl = d => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="${d}"/></svg>`, X = ctl('M2 2 10 10M10 2 2 10');   // window controls
-const LOGO = url(path.join(ROOT, 'icon/smokie-ide.svg'));
+const LOGO = url(path.join(ROOT, 'icon/frostide.svg'));
 const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const FLAKE = [0, 60, 120].map(a => `<path d="M0-4V4M-1.3-3 0-1.9 1.3-3M-1.3 3 0 1.9 1.3 3" transform="rotate(${a})"/>`).join('');
 // flakes fall a whole number of heights per loop, so an animation has no seam
@@ -80,15 +80,61 @@ class Sky:
 sky = Sky(depth=4.2)
 print(len(list(sky.next(24))))`;
 const TREE = [[0, '.github', 0], [0, 'src', 1], [1, 'components', 0], [1, 'hooks', 0], [1, 'styles', 0], [1, 'crystal.ts'], [1, 'freeze.ts', 'on'], [1, 'sky.py'], [0, 'tests', 0], [0, 'assets', 0], [0, '.gitignore'], [0, 'Dockerfile'], [0, 'index.html'], [0, 'package.json'], [0, 'README.md'], [0, 'tsconfig.json'], [0, 'vite.config.ts']];
-async function ide({ name = 'Coal', w, h, frost = '', split = 0 }) {
-  const t = theme(name), c = t.colors, lines = await paint(CODE, name), py = await paint(PY, name, 'source.python');
+const RUST = `use std::{collections::HashMap, time::Duration};
+
+/// One storm, ten skies.
+#[derive(Debug, Clone)]
+pub struct Storm<'a> {
+    name: &'a str,
+    flakes: HashMap<u32, Flake>,
+    wind: f32,
+}
+
+impl Storm<'_> {
+    pub async fn blow(&mut self, hours: u64) -> Result<usize> {
+        let calm = Duration::from_secs(hours * 3600);
+
+        for (id, flake) in self.flakes.iter_mut() {
+            flake.drift(self.wind * 0.42);
+            println!("{id}: {flake:?} over {}", self.name);
+        }
+        sleep(calm).await;
+        Ok(self.flakes.len())
+    }
+}`;
+const STYLE = `:root {
+  --ice: #9fe0ff;
+  --depth: 4.2rem;
+}
+
+.storm > .flake {
+  color: var(--ice);
+  opacity: 0.85;
+  animation: fall 9s linear;
+}
+
+.flake:nth-child(3n) {
+  scale: 1.4;
+  filter: blur(2px);
+}
+
+@keyframes fall {
+  to {
+    translate: 0 100vh;
+  }
+}`;
+const FROSTBITE = { title: 'frostbite', tree: TREE, files: ['freeze.ts', 'crystal.ts', 'sky.py'], code: [CODE, 'source.ts'], side: [PY, 'source.python'], cursor: 4 };
+const STORM = { title: 'storm', files: ['storm.rs', 'main.rs', 'storm.css'], code: [RUST, 'source.rust'], side: [STYLE, 'source.css'], cursor: 11,
+  tree: [[0, '.github', 0], [0, 'src', 1], [1, 'api', 0], [1, 'database', 0], [1, 'main.rs'], [1, 'storm.rs', 'on'], [0, 'styles', 1], [1, 'storm.css'], [0, 'tests', 0], [0, 'docker', 0], [0, '.gitignore'], [0, 'Cargo.toml'], [0, 'LICENSE'], [0, 'README.md']] };
+async function ide({ name = 'Coal', w, h, frost = '', split = 0, project: p = FROSTBITE }) {
+  const t = theme(name), c = t.colors, lines = await paint(p.code[0], name, p.code[1]), side = await paint(p.side[0], name, p.side[1]);
   const pre = (ls, cur) => `<pre>${ls.map((l, i) => `<div><u style="color:${i === cur ? c['editorLineNumber.activeForeground'] : c['editorLineNumber.foreground']}">${i + 1}</u>${l || ' '}</div>`).join('')}</pre>`;
   return `<div class="win" style="width:${w}px;height:${h}px;background:${c['editor.background']};color:${c['sideBar.foreground']}">
-  <div class="bar"><img src="${LOGO}"><b style="color:${c['editor.foreground']}">SMOKiE iDE</b><span>frostbite</span><em>${ctl('M1 6H11')}${ctl('M1.5 1.5H10.5V10.5H1.5Z')}${X}</em></div>
+  <div class="bar"><img src="${LOGO}"><b style="color:${c['editor.foreground']}">FrostiDE</b><span>${p.title}</span><em>${ctl('M1 6H11')}${ctl('M1.5 1.5H10.5V10.5H1.5Z')}${X}</em></div>
   <div class="main"><nav>${['files', 'search', 'source-control', 'debug-alt', 'extensions'].map((k, i) => `<div style="color:${i ? c['activityBar.inactiveForeground'] : c['activityBar.foreground']}">${ui(k)}</div>`).join('')}</nav>
-  <aside><h6>Explorer</h6>${TREE.map(([d, n, o]) => `<div class="row" style="padding-left:${14 + d * 16}px;${o === 'on' ? `background:${c['list.inactiveSelectionBackground']};color:${c['list.inactiveSelectionForeground']}` : ''}">${o === 0 || o === 1 ? folderIcon(n, o) : fileIcon(n)}${n}</div>`).join('')}</aside>
-  <section><div class="tabs"><div style="color:${c['tab.activeForeground']};box-shadow:inset 0 2px ${c['tab.activeBorderTop']}">${fileIcon('freeze.ts')}freeze.ts${X}</div><div style="color:${c['tab.inactiveForeground']}">${fileIcon('crystal.ts')}crystal.ts</div></div>
-  ${pre(lines, 4)}</section>${split ? `<section style="flex:none;width:${split}px;border-left:1px solid ${c['editorGroup.border']}"><div class="tabs"><div style="color:${c['tab.inactiveForeground']}">${fileIcon('sky.py')}sky.py</div></div>${pre(py)}</section>` : ''}</div>${frost}</div>`;
+  <aside><h6>Explorer</h6>${p.tree.map(([d, n, o]) => `<div class="row" style="padding-left:${14 + d * 16}px;${o === 'on' ? `background:${c['list.inactiveSelectionBackground']};color:${c['list.inactiveSelectionForeground']}` : ''}">${o === 0 || o === 1 ? folderIcon(n, o) : fileIcon(n)}${n}</div>`).join('')}</aside>
+  <section><div class="tabs"><div style="color:${c['tab.activeForeground']};box-shadow:inset 0 2px ${c['tab.activeBorderTop']}">${fileIcon(p.files[0])}${p.files[0]}${X}</div><div style="color:${c['tab.inactiveForeground']}">${fileIcon(p.files[1])}${p.files[1]}</div></div>
+  ${pre(lines, p.cursor)}</section>${split ? `<section style="flex:none;width:${split}px;border-left:1px solid ${c['editorGroup.border']}"><div class="tabs"><div style="color:${c['tab.inactiveForeground']}">${fileIcon(p.files[2])}${p.files[2]}</div></div>${pre(side)}</section>` : ''}</div>${frost}</div>`;
 }
 const CSS = `@font-face{font-family:NC;src:url(${url(path.join(ROOT, 'fonts/NightcoalCode-Regular.ttf'))});font-weight:100 900}
 @font-face{font-family:NC;src:url(${url(path.join(ROOT, 'fonts/NightcoalCode-Italic.ttf'))});font-style:italic}
@@ -111,22 +157,32 @@ const sky = (at, size = 46) => `<div style="position:absolute;inset:0;background
 const IMAGES = {
   async hero() {
     const win = await ide({ w: 940, h: 660 });
-    return [1280, 600, t => `${sky('18% 40%')}<div style="position:absolute;z-index:4;left:72px;top:118px;width:470px"><img src="${LOGO}" style="width:124px;margin-left:-6px;filter:drop-shadow(0 18px 40px #2b7cf088)"><h1 style="font-size:66px;font-weight:700;letter-spacing:-2px;margin-top:22px;line-height:1.05">SMOKiE iDE</h1><p style="font-size:29px;line-height:1.35;margin-top:14px;font-style:italic;color:#a9d4ff">A quiet, frosty look<br>for Antigravity IDE</p></div>
+    return [1280, 600, t => `${sky('18% 40%')}<div style="position:absolute;z-index:4;left:72px;top:118px;width:470px"><img src="${LOGO}" style="width:124px;margin-left:-6px;filter:drop-shadow(0 18px 40px #2b7cf088)"><h1 style="font-size:66px;font-weight:700;letter-spacing:-2px;margin-top:22px;line-height:1.05">FrostiDE</h1><p style="font-size:29px;line-height:1.35;margin-top:14px;font-style:italic;color:#a9d4ff">A quiet, frosty look<br>for Antigravity IDE</p></div>
     <div style="position:absolute;z-index:2;left:560px;top:74px">${win}</div>${flakes(34, 1280, 600, 4242, [1.2, 4.6], t, 'z-index:1')}${flakes(26, 1280, 600, 777, [1.3, 2.9], t, 'z-index:3;clip-path:inset(0 0 0 562px);-webkit-mask:linear-gradient(transparent 66%,#000)')}`, 10];
   },
   async editor() {
     const win = await ide({ w: 1184, h: 690, split: 384, frost: flakes(22, 1184, 690, 90210, [1.4, 2.7], .3, '-webkit-mask:linear-gradient(transparent 78%,#000 97%);opacity:.9') });
     return [1280, 720, () => `${sky('50% 0%')}<div style="position:absolute;left:48px;top:56px">${win}</div>`];
   },
-  async themes() {
-    const code = '// first snow\nasync melt(ice) {\n  const n = 42\n  return `drop`\n}';
-    const cards = await Promise.all(NAMES.map(n => n).reduce((p, n) => [...p, n], [])).then(async ns => { const out = []; for (const n of ns) { const c = theme(n).colors, l = await paint('class A {\n' + code + '\n}', n); out.push(`<div style="background:${c['editor.background']};border-radius:16px;box-shadow:0 0 0 1px #ffffff17;padding:24px 0 0 26px;height:244px;overflow:hidden;position:relative"><div style="display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;color:${c['tab.activeForeground']}"><s style="width:12px;height:12px;border-radius:4px;background:${c['tab.activeBorderTop']}"></s>${n}</div><pre style="font-size:20px;line-height:1.62;padding-top:16px">${l.slice(1, 6).map(x => `<div>${x || ' '}</div>`).join('')}</pre></div>`); } return out; });
-    return [1280, 560, () => `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:28px">${cards.join('')}</div>`];
+  async themes() {   // one editor, cut into a slanted slice per theme
+    const W = 1280, H = 660, order = ['Coal', 'Graphite', 'Gunmetal', 'Abyss', 'Dusk', 'Alpine', 'Lagoon', 'Pine', 'Dune', 'Terracotta'], band = W / order.length, lean = 96;
+    if (order.length !== NAMES.length || order.some(n => !NAMES.includes(n))) throw Error('themes changed: ' + NAMES);
+    const edge = (i, y) => i <= 0 ? 0 : i >= order.length ? W : i * band + lean * (.5 - y / H);
+    const slices = await Promise.all(order.map(async (name, i) => { const c = theme(name).colors, mid = (edge(i, H - 30) + edge(i + 1, H - 30)) / 2;
+      return `<div style="position:absolute;inset:0;clip-path:polygon(${edge(i, 0)}px 0,${edge(i + 1, 0) + 1}px 0,${edge(i + 1, H) + 1}px 100%,${edge(i, H)}px 100%)">${(await ide({ name, w: W, h: H, split: 372, project: STORM })).replace('class="win" style="', 'class="win" style="border-radius:0;box-shadow:none;')}
+      <div style="position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(transparent,${c['editor.background']} 55%)"></div><div style="position:absolute;bottom:24px;left:${mid}px;transform:translateX(-50%);font-size:18px;font-weight:600;color:${c['tab.activeForeground']}">${name}</div><div style="position:absolute;inset:auto 0 0;height:5px;background:${c['tab.activeBorderTop']}"></div></div>`; }));
+    const cuts = order.slice(1).map((_, i) => `<path d="M${edge(i + 1, 0)} 0L${edge(i + 1, H)} ${H}"/>`).join('');
+    return [W, H, () => `${slices.join('')}<svg style="position:absolute;inset:0" width="${W}" height="${H}" stroke="#fff" stroke-opacity=".16">${cuts}</svg>`];
   },
   async icons() {
-    const ids = ['folder-src-open', 'react_ts', 'python', 'folder-components-open', 'rust', 'docker', 'folder-test', 'go', 'vue', 'folder-github', 'svelte', 'java', 'folder-css', 'kotlin', 'git', 'folder-database', 'nodejs', 'swift', 'folder-hook', 'cpp', 'html', 'folder-images', 'css', 'json', 'folder-docs', 'markdown', 'yaml', 'folder-config', 'typescript', 'javascript', 'folder-api', 'php', 'ruby', 'folder-docker', 'csharp', 'lua', 'folder-server', 'graphql', 'prisma', 'folder-scripts', 'tailwindcss', 'vite', 'folder-app', 'database', 'lock', 'folder-utils', 'elixir', 'haskell', 'folder-public', 'zig', 'terraform', 'folder-lib', 'dart', 'sass', 'folder-node', 'figma', 'settings', 'folder-plugin', 'eslint', 'powershell'];
-    const have = ids.filter(i => icons.iconDefinitions[i]); if (have.length < 56) throw Error('missing icons: ' + ids.filter(i => !have.includes(i)));
-    return [1280, 420, () => `${sky('50% 120%', 40)}<div style="position:absolute;left:-30px;right:-30px;top:-26px;display:grid;grid-template-columns:repeat(14,1fr);gap:34px 30px;-webkit-mask:radial-gradient(70% 90% at 50% 50%,#000 45%,#0003)">${[...have, ...have].slice(0, 70).map(i => svgIcon(i).replace('<img', '<img style="width:100%"')).join('')}</div>`];
+    const GROUPS = [
+      ['Languages', 'what you write', 'typescript:TypeScript javascript:JavaScript python:Python rust:Rust go:Go java:Java kotlin:Kotlin swift:Swift csharp:C# cpp:C++ c:C php:PHP ruby:Ruby dart:Dart lua:Lua zig:Zig elixir:Elixir haskell:Haskell scala:Scala r:R julia:Julia html:HTML css:CSS sass:Sass'],
+      ['Frameworks', 'what you build on', 'react:React vue:Vue svelte:Svelte angular:Angular nuxt:Nuxt astro:Astro nest:Nest laravel:Laravel gatsby:Gatsby tailwindcss:Tailwind vite:Vite storybook:Storybook'],
+      ['Folders', 'where things live', 'folder-src:src folder-components:components folder-hook:hooks folder-css:styles folder-images:images folder-docs:docs folder-test:tests folder-api:api folder-database:database folder-config:config folder-docker:docker folder-github:.github folder-server:server folder-client:client folder-lib:lib folder-utils:utils folder-scripts:scripts folder-public:public folder-routes:routes folder-views:views folder-android:android folder-secure:auth folder-i18n:i18n folder-node:node_modules'],
+      ['Tools', 'what runs it all', 'docker:Docker git:Git nodejs:Node npm:npm eslint:ESLint prettier:Prettier graphql:GraphQL prisma:Prisma terraform:Terraform kubernetes:Kubernetes markdown:Markdown json:JSON'],
+    ];
+    return [1280, 672, () => `${sky('0% 0%')}<div style="position:absolute;inset:0;padding:0 44px;display:flex;flex-direction:column;justify-content:center">${GROUPS.map(([title, sub, list], g) => `<div style="display:flex;padding:27px 0;${g ? 'border-top:1px solid #ffffff14' : ''}"><div style="width:178px;flex:none"><div style="font-size:23px;font-weight:600;letter-spacing:-.4px">${title}</div><div style="font-size:16px;font-style:italic;color:#a9d4ff;margin-top:3px">${sub}</div></div>
+      <div style="flex:1;display:grid;grid-template-columns:repeat(12,1fr);row-gap:18px">${list.split(' ').map(x => { const [id, label] = x.split(':'); return `<div style="text-align:center;font-size:12.5px;color:#b9c4d4;white-space:nowrap">${svgIcon(id).replace('<img', '<img style="width:42px;height:42px;display:block;margin:0 auto 8px"')}${label}</div>`; }).join('')}</div></div>`).join('')}</div>`];
   },
   async font() {
     const lines = await paint('const frost = await melt(ice)\nif (cold) return snow', 'Coal');

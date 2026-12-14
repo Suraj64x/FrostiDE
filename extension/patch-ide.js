@@ -1,7 +1,7 @@
-// Adds what no setting can: frost, the logo + "SMOKiE iDE" at the top left, and the code font on Explorer file names.
+// Adds what no setting can: frost, the logo + "FrostiDE" at the top left, and the code font on Explorer file names.
 // The extension runs this; by hand: node patch-ide.js [--undo]   (restart the IDE after either)
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
-const HOME = process.env.SMOKIE_HOME || path.join(os.homedir(), '.antigravity-ide', 'smokie'), FLAG = path.join(HOME, 'on'), MARK = '\n/* nightcoal-patch */';
+const HOME = process.env.FROSTIDE_HOME || path.join(os.homedir(), '.antigravity-ide', 'frostide'), FLAG = path.join(HOME, 'on'), MARK = '\n/* nightcoal-patch */';
 const ICON = '.monaco-workbench .part.titlebar>.titlebar-container>.titlebar-left>.window-appicon:not(.codicon)';
 // Frost: two tiles of snowflakes. Only transform and opacity animate (cheap on the GPU); it stops when the IDE is unfocused or Windows animations are off.
 const BLUE = '#6fb3ff', flakes = (width, height, n, seed) => {   // the two tiles differ in both sizes, so no pattern shows
@@ -32,13 +32,13 @@ ${both(W + '.monaco-reduce-motion', `${W}.monaco-reduce-motion ${TOP}`)}{display
 `;
 const PATCH = `${MARK}
 ${ICON}{width:auto;padding-left:39px;background-size:22px;background-position:9px center;display:flex;align-items:center}
-${ICON}::after{content:"SMOKiE iDE";font:600 13px 'Nightcoal Code','Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:.2px;color:var(--vscode-editor-foreground);white-space:nowrap}
+${ICON}::after{content:"FrostiDE";font:600 13px 'Nightcoal Code','Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:.2px;color:var(--vscode-editor-foreground);white-space:nowrap}
 .monaco-workbench :is(.explorer-folders-view,.open-editors) .monaco-icon-label-container{font-family:'Nightcoal Code','Segoe UI',sans-serif;font-feature-settings:'cv11','cv03','cv04','cv09'}
 .monaco-workbench :is(.explorer-folders-view,.open-editors) .label-name{font-style:normal!important}${FROST}`;
 const files = app => ({ css: path.join(app, 'out/vs/workbench/workbench.desktop.main.css'), logo: path.join(app, 'out/media/code-icon.svg'), logoBackup: path.join(app, 'out/media/code-icon.original.svg') });
 const write = (f, data) => { fs.writeFileSync(f + '.new', data); fs.renameSync(f + '.new', f); };   // never leaves a half-written file
-const isPatched = app => fs.readFileSync(files(app).css, 'utf8').includes(MARK);
-const myLogo = () => [path.join(HOME, 'logo.svg'), path.join(__dirname, 'smokie-ide.svg'), path.join(__dirname, '../icon/smokie-ide.svg')].find(fs.existsSync);   // drop your own logo.svg in HOME
+const isPatched = app => fs.readFileSync(files(app).css, 'utf8').includes(MARK), isCurrent = app => fs.readFileSync(files(app).css, 'utf8').includes(PATCH);   // an older version of ours is patched but not current
+const myLogo = () => [path.join(HOME, 'logo.svg'), path.join(__dirname, 'frostide.svg'), path.join(__dirname, '../icon/frostide.svg')].find(fs.existsSync);   // drop your own logo.svg in HOME
 
 function original(app) {   // the IDE's own CSS without our part; refuses a file someone else changed
   const clean = fs.readFileSync(files(app).css, 'utf8').split(MARK)[0];
@@ -57,7 +57,7 @@ function undo(app) {
   if (isPatched(app)) { write(f.css, clean); if (fs.existsSync(f.logoBackup)) fs.renameSync(f.logoBackup, f.logo); }
   fs.rmSync(FLAG, { force: true });
 }
-module.exports = { patch, undo, isPatched, HOME, FLAG };
+module.exports = { patch, undo, isCurrent, HOME, FLAG };
 if (require.main === module) {
   const app = path.join(process.env.LOCALAPPDATA, 'Programs/Antigravity IDE/resources/app'), off = process.argv.includes('--undo');
   (off ? undo : patch)(app); console.log(off ? 'undone' : 'patched');

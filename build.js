@@ -156,16 +156,16 @@ function buildIcons(ext) {
   return `${Object.keys(icons.iconDefinitions).length} icons, ${badges} folder badges`;
 }
 
-const VERSION = '2.1.0', out = path.join(__dirname, 'dist'), ext = path.join(out, 'extension');
+const VERSION = '2.2.0', out = path.join(__dirname, 'dist'), ext = path.join(out, 'extension');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(ext, 'themes'), { recursive: true });
 const write = (dir, f, d) => fs.writeFileSync(path.join(dir, f), typeof d === 'string' ? d : JSON.stringify(d, null, 2));
 for (const [n, p] of Object.entries(THEMES)) write(ext, `themes/${n}.json`, theme(n, p));
 const iconInfo = buildIcons(ext);
 for (const d of ['extension', 'fonts', 'licenses']) fs.cpSync(path.join(__dirname, d), path.join(ext, d === 'extension' ? '.' : d), { recursive: true });
-for (const f of ['smokie-ide.ico', 'smokie-ide.svg', 'smokie-ide.png']) fs.copyFileSync(path.join(__dirname, 'icon', f), path.join(ext, f));
+for (const f of ['frostide.ico', 'frostide.svg', 'frostide.png']) fs.copyFileSync(path.join(__dirname, 'icon', f), path.join(ext, f));
 fs.copyFileSync(path.join(__dirname, 'LICENSE'), path.join(ext, 'LICENSE'));
-write(ext, 'README.md', fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8').replace(/(src="|href="|\]\()(?=images\/|extension\/|licenses\/|LICENSE)/g, '$1https://github.com/Suraj64x/smokie-ide/raw/main/'));   // the IDE shows it too, where relative links lead nowhere
+write(ext, 'README.md', fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8').replace(/(src="|href="|\]\()(?=images\/|extension\/|licenses\/|LICENSE)/g, '$1https://github.com/Suraj64x/FrostiDE/raw/main/'));   // the IDE shows it too, where relative links lead nowhere
 // Visual Studio .sln files have no language in the IDE, so no theme could color them.
 const GUID = '\\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\\}', sln = (match, ...names) => names.length === 1 ? { match, name: names[0] } : { match, captures: Object.fromEntries(names.map((name, i) => [i + 1, { name }])) };
 write(ext, 'sln.tmLanguage.json', { scopeName: 'source.sln', patterns: [
@@ -181,15 +181,15 @@ write(ext, 'sln.tmLanguage.json', { scopeName: 'source.sln', patterns: [
   sln('\\w[\\w ]*(?=\\|)', 'entity.name.function.configuration.sln'),
   sln('\\b(?:TRUE|FALSE)\\b', 'constant.language.sln'), sln('\\b\\d+(?:\\.\\d+)*\\b', 'constant.numeric.sln'), sln('=', 'keyword.operator.sln'),
 ] });
-write(ext, 'package.json', { name: 'nightcoal-themes', displayName: 'SMOKiE iDE (Nightcoal themes)', description: 'Flat dark themes, colored icons and a one-command full look for Antigravity IDE.', version: VERSION,
-  publisher: 'local', license: 'MIT', engines: { vscode: '^1.70.0' }, categories: ['Themes'], icon: 'smokie-ide.png', repository: 'https://github.com/Suraj64x/smokie-ide',
+write(ext, 'package.json', { name: 'nightcoal-themes', displayName: 'FrostiDE (Nightcoal themes)', description: 'Flat dark themes, colored icons and a one-command full look for Antigravity IDE.', version: VERSION,
+  publisher: 'local', license: 'MIT', engines: { vscode: '^1.70.0' }, categories: ['Themes'], icon: 'frostide.png', repository: 'https://github.com/Suraj64x/FrostiDE',
   main: './extension.js', activationEvents: ['onStartupFinished'], extensionKind: ['ui'], capabilities: { untrustedWorkspaces: { supported: true }, virtualWorkspaces: true },
-  contributes: { commands: [{ command: 'smokie.apply', title: 'SMOKiE iDE: Apply full look' }, { command: 'smokie.undo', title: 'SMOKiE iDE: Undo full look' }], languages: [{ id: 'sln', aliases: ['Visual Studio Solution'], extensions: ['.sln'] }], grammars: [{ language: 'sln', scopeName: 'source.sln', path: './sln.tmLanguage.json' }],
+  contributes: { commands: [{ command: 'frostide.apply', title: 'FrostiDE: Apply full look' }, { command: 'frostide.undo', title: 'FrostiDE: Undo full look' }], languages: [{ id: 'sln', aliases: ['Visual Studio Solution'], extensions: ['.sln'] }], grammars: [{ language: 'sln', scopeName: 'source.sln', path: './sln.tmLanguage.json' }],
     iconThemes: [{ id: 'nightcoal-icons', label: 'Nightcoal Icons', path: './nightcoal-icons.json' }], themes: Object.keys(THEMES).map(n => ({ label: `Nightcoal ${n}`, uiTheme: 'vs-dark', path: `./themes/${n}.json` })) } });
 write(out, '[Content_Types].xml', '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="js" ContentType="application/javascript"/><Default Extension="ps1" ContentType="text/plain"/><Default Extension="png" ContentType="image/png"/><Default Extension="ico" ContentType="image/x-icon"/><Default Extension="ttf" ContentType="font/ttf"/><Override PartName="/extension/LICENSE" ContentType="text/plain"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>');
-write(out, 'extension.vsixmanifest', `<?xml version="1.0" encoding="utf-8"?><PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata><Identity Language="en-US" Id="nightcoal-themes" Version="${VERSION}" Publisher="local"/><DisplayName>SMOKiE iDE (Nightcoal themes)</DisplayName><Description>Flat dark themes, colored icons and a one-command full look for Antigravity IDE.</Description><Categories>Themes</Categories></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>`);
+write(out, 'extension.vsixmanifest', `<?xml version="1.0" encoding="utf-8"?><PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata><Identity Language="en-US" Id="nightcoal-themes" Version="${VERSION}" Publisher="local"/><DisplayName>FrostiDE (Nightcoal themes)</DisplayName><Description>Flat dark themes, colored icons and a one-command full look for Antigravity IDE.</Description><Categories>Themes</Categories></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>`);
 // Windows' built-in bsdtar writes zip; a .vsix is just a zip.
 execFileSync('C:/Windows/System32/tar.exe', ['-a', '-cf', 'nightcoal.zip', '?Content_Types?.xml', 'extension.vsixmanifest', 'extension'], { cwd: out, stdio: 'inherit' });
-fs.renameSync(path.join(out, 'nightcoal.zip'), path.join(__dirname, 'nightcoal-themes.vsix'));
+fs.renameSync(path.join(out, 'nightcoal.zip'), path.join(__dirname, 'frostide.vsix'));
 fs.rmSync(out, { recursive: true });
 console.log(`ok: ${Object.keys(THEMES).length} themes, contrast checks passed; ${iconInfo}`);

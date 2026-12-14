@@ -1,4 +1,4 @@
-// Taskbar icon: an ice cube with a code prompt on it. node make-icon.js writes smokie-ide.ico/.svg/.png (needs Microsoft Edge to rasterise)
+// Taskbar icon: an ice cube with a code prompt on it. node make-icon.js writes frostide.ico/.svg/.png (needs Microsoft Edge to rasterise)
 const line = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const grad = (id, a, b, [x1, y1, x2, y2]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const face = (d, id) => `<path d="${d}" fill="url(#${id})" stroke="url(#${id})" stroke-width="8" stroke-linejoin="round"/>`;
@@ -24,6 +24,6 @@ if (require.main === module) {
   };
   const data = pngs.map((f, k) => sizes[k] === 256 ? fs.readFileSync(f) : bmp(fs.readFileSync(f + '.raw'), sizes[k])), head = Buffer.alloc(6 + 16 * sizes.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
   let off = head.length; sizes.forEach((z, k) => { const r = 6 + k * 16; head[r] = head[r + 1] = z & 255; head.writeUInt16LE(1, r + 4); head.writeUInt16LE(32, r + 6); head.writeUInt32LE(data[k].length, r + 8); head.writeUInt32LE(off, r + 12); off += data[k].length; });
-  fs.writeFileSync(path.join(__dirname, 'smokie-ide.ico'), Buffer.concat([head, ...data])); fs.writeFileSync(path.join(__dirname, 'smokie-ide.svg'), V.big); fs.copyFileSync(pngs.at(-1), path.join(__dirname, 'smokie-ide.png'));
+  fs.writeFileSync(path.join(__dirname, 'frostide.ico'), Buffer.concat([head, ...data])); fs.writeFileSync(path.join(__dirname, 'frostide.svg'), V.big); fs.copyFileSync(pngs.at(-1), path.join(__dirname, 'frostide.png'));
   fs.rmSync(tmp, { recursive: true, force: true }); console.log('ico', off, 'bytes,', sizes.length, 'sizes');
 }

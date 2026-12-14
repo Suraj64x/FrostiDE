@@ -1,9 +1,9 @@
-# Gives every Antigravity IDE shortcut the SMOKiE iDE icon. Undo: set-icon.ps1 -Undo
+# Gives every Antigravity IDE shortcut the FrostiDE icon. Undo: set-icon.ps1 -Undo
 param([switch]$Undo)
 $ErrorActionPreference = 'Stop'
-$src = "$PSScriptRoot\smokie-ide.ico", "$PSScriptRoot\..\icon\smokie-ide.ico" | Where-Object { Test-Path $_ } | Select-Object -First 1
-$dir = "$env:USERPROFILE\.antigravity-ide\smokie"; $exe = "$env:LOCALAPPDATA\Programs\Antigravity IDE\Antigravity IDE.exe"
-$ico = "$dir\smokie-ide-" + (Get-FileHash $src).Hash.Substring(0, 8) + '.ico'   # new name per design: Windows caches icons by path
+$src = "$PSScriptRoot\frostide.ico", "$PSScriptRoot\..\icon\frostide.ico" | Where-Object { Test-Path $_ } | Select-Object -First 1
+$dir = "$env:USERPROFILE\.antigravity-ide\frostide"; $exe = "$env:LOCALAPPDATA\Programs\Antigravity IDE\Antigravity IDE.exe"
+$ico = "$dir\frostide-" + (Get-FileHash $src).Hash.Substring(0, 8) + '.ico'   # new name per design: Windows caches icons by path
 New-Item -ItemType Directory -Force $dir | Out-Null
 if (-not (Test-Path $ico)) { Copy-Item $src $ico }
 $sh = New-Object -ComObject WScript.Shell; $n = 0
