@@ -44,7 +44,7 @@ Inter for the code, Fantasque Sans Mono for the italics, in one font. Keywords, 
 
 It works in Antigravity IDE on Windows, and it asks before it does anything.
 
-| | |
+| Part | What happens |
 |---|---|
 | ⚙️ **Settings** | Applies [`look.json`](extension/look.json). Your old values are saved first. |
 | 🔤 **Font** | Installs *Nightcoal Code* for your Windows user. |
